@@ -229,6 +229,55 @@ Hiện chi tiết hơn trong cửa sổ chat.
 | `claude mcp remove <tên>` | Xóa MCP | `claude mcp remove gmail` |
 | `claude setup-token` | Tạo token đăng nhập dài hạn | `claude setup-token` |
 | `claude install` | Cài đặt lại Claude Code | `claude install` |
+| `claude auth login` | Đăng nhập tài khoản | `claude auth login` |
+| `claude auth logout` | Đăng xuất | `claude auth logout` |
+| `claude agents list` | Liệt kê agent đã có | `claude agents list` |
+| `claude agents add <tên>` | Tạo agent mới | `claude agents add reviewer` |
+| `claude agents remove <tên>` | Xóa agent | `claude agents remove reviewer` |
+| `claude plugin list` | Liệt kê plugin đã cài | `claude plugin list` |
+| `claude plugin add <repo/tên>` | Cài plugin từ marketplace | `claude plugin add foo/bar` |
+| `claude plugin remove <tên>` | Gỡ plugin | `claude plugin remove bar` |
+| `claude project clear` | Xóa trạng thái dự án | `claude project clear` |
+| `claude ultrareview [PR]` | Chạy review nhiều agent trên cloud | `claude ultrareview 123` |
+
+### 1.10. Bảng tra cứu các flag còn lại
+
+Đây là các flag ít dùng hơn nhưng vẫn cần biết khi gặp:
+
+| Flag | Tác dụng |
+|------|----------|
+| `--file <id:path>` | Tải file vào session khi khởi động (theo định dạng `file_id:đường_dẫn`) |
+| `--input-format <kiểu>` | Định dạng input (`text` hoặc `stream-json`) |
+| `--include-partial-messages` | Nhận từng phần message khi đang sinh (chỉ với `--print` + `stream-json`) |
+| `--replay-user-messages` | Phát lại tin nhắn user từ stdin ra stdout (với `stream-json`) |
+| `--setting-sources <ds>` | Chọn nguồn settings để load (`user,project,local`) |
+| `--strict-mcp-config` | Chỉ dùng MCP từ `--mcp-config`, bỏ qua MCP khác |
+| `--exclude-dynamic-system-prompt-sections` | Tách thông tin máy ra khỏi system prompt để cache hit cao hơn |
+| `--tools <ds>` | Chỉ định danh sách tool dùng được (`""` = không có, `"default"` = tất cả) |
+| `--disable-slash-commands` | Tắt tất cả slash command và skill |
+| `--json-schema <schema>` | JSON Schema để validate output có cấu trúc |
+| `--agent <tên>` | Chạy session như 1 agent cụ thể |
+| `--agents <json>` | Định nghĩa agent inline bằng JSON |
+| `--brief` | Bật tool SendUserMessage cho agent giao tiếp với user |
+| `-w, --worktree [tên]` | Tạo git worktree để làm song song |
+| `--tmux` | Tạo tmux session cho worktree (cần `--worktree`) |
+| `--session-id <uuid>` | Dùng UUID session cụ thể |
+| `--fork-session` | Khi resume thì tạo session mới thay vì tái dùng |
+| `--from-pr <số/url>` | Resume session gắn với PR cụ thể |
+| `--name <tên>` | Đặt tên hiển thị cho session |
+| `--no-session-persistence` | Không lưu session vào ổ đĩa (chỉ với `--print`) |
+| `--ide` | Tự kết nối IDE khi mở (nếu chỉ có 1 IDE đang mở) |
+| `--plugin-dir <path>` | Nạp plugin từ thư mục hoặc file .zip (lặp được) |
+| `--plugin-url <url>` | Tải plugin .zip từ URL (lặp được) |
+| `--chrome` / `--no-chrome` | Bật/tắt tích hợp Claude trong Chrome |
+| `--debug-file <path>` | Ghi debug log vào file cụ thể (tự bật `--debug`) |
+| `--bare` | Chế độ tối giản: bỏ hooks, LSP, plugin sync, CLAUDE.md, auto-memory... |
+| `--betas <ds>` | Bật beta header trong API request (chỉ user dùng API key) |
+| `--fallback-model <model>` | Model dự phòng khi model chính quá tải (chỉ với `--print`) |
+| `--max-budget-usd <số>` | Giới hạn chi phí tối đa cho phiên (chỉ với `--print`). Ví dụ: `5.00` |
+| `--include-hook-events` | Đưa toàn bộ event hook vào output stream (chỉ với `stream-json`) |
+| `--remote-control-session-name-prefix <prefix>` | Tiền tố tên session khi dùng Remote Control |
+| `--allow-dangerously-skip-permissions` | Cho phép bật chế độ bypass trong session (không tự bật) |
 
 ---
 
@@ -424,6 +473,37 @@ Quản lý các plugin của Claude Code.
 #### `/chrome`
 Cấu hình tích hợp với trình duyệt Chrome.
 
+### 2.16. Bảng tra cứu các slash command còn lại
+
+| Lệnh | Tác dụng |
+|------|----------|
+| `/color [tên màu \| default]` | Đổi màu thanh prompt |
+| `/focus` | Bật/tắt chế độ focus view |
+| `/heapdump` | Xuất snapshot bộ nhớ để chẩn đoán |
+| `/mobile`, `/ios`, `/android` | Hiện QR code tải app điện thoại |
+| `/insights` | Sinh báo cáo phân tích phiên hiện tại |
+| `/team-onboarding` | Sinh hướng dẫn onboarding cho đồng đội |
+| `/btw <câu hỏi>` | Hỏi nhanh 1 câu phụ giữa chừng |
+| `/autofix-pr [prompt]` | Spawn web session theo dõi PR và tự push fix |
+| `/recap` | Sinh tóm tắt 1 dòng |
+| `/teleport`, `/tp` | Kéo web session vào terminal |
+| `/remote-control`, `/rc` | Cho phép điều khiển session từ xa |
+| `/web-setup` | Liên kết tài khoản GitHub với bản web |
+| `/ultraplan <prompt>` | Lập kế hoạch trên cloud session |
+| `/ultrareview [PR]` | Review code nhiều agent trên cloud |
+| `/reload-plugins` | Nạp lại plugin không cần khởi động lại |
+| `/install-slack-app` | Cài Claude bot vào Slack |
+| `/setup-bedrock` | Cấu hình Amazon Bedrock (cần `CLAUDE_CODE_USE_BEDROCK=1`) |
+| `/setup-vertex` | Cấu hình Google Vertex AI (cần `CLAUDE_CODE_USE_VERTEX=1`) |
+| `/extra-usage` | Cấu hình mua thêm usage khi hết quota |
+| `/passes` | Chia sẻ tuần dùng thử miễn phí cho bạn bè |
+| `/claude-api [migrate \| managed-agents-onboard]` | Load tài liệu Claude API hoặc migrate code |
+| `/powerup` | Bài học tương tác có animation |
+| `/stickers` | Đặt sticker Claude Code |
+| `/voice [hold \| tap \| off]` | Cấu hình voice dictation |
+| `/sandbox` | Bật/tắt chế độ sandbox |
+| `/tui [default \| fullscreen]` | Đổi cách render giao diện terminal |
+
 ---
 
 ## Phần 3: Phím tắt và ký tự đặc biệt
@@ -435,6 +515,8 @@ Cấu hình tích hợp với trình duyệt Chrome.
 | `Ctrl+C` | Hủy thao tác đang gõ hoặc dừng Claude đang trả lời |
 | `Ctrl+D` | Thoát Claude (giống `/exit`) |
 | `Ctrl+L` | Vẽ lại màn hình (khi bị rối loạn) |
+| `Ctrl+G` hoặc `Ctrl+X Ctrl+E` | Mở tin nhắn đang gõ trong text editor mặc định |
+| `Ctrl+X Ctrl+K` | Kill tất cả agent chạy ngầm (nhấn 2 lần để xác nhận) |
 | `?` | Xem nhanh các phím tắt khả dụng |
 
 ### 3.2. Soạn tin nhắn nhiều dòng
@@ -475,7 +557,10 @@ Bình thường nhấn Enter là gửi tin. Để xuống dòng mà không gửi
 | Phím | Tác dụng |
 |------|----------|
 | `↑` / `↓` (mũi tên lên/xuống) | Duyệt lịch sử tin nhắn đã gõ |
+| `Ctrl+P` / `Ctrl+N` | Lùi/tiến trong lịch sử (giống mũi tên) |
 | `Ctrl+R` | Tìm trong lịch sử |
+| `Alt+Y` (sau `Ctrl+Y`) | Lật qua các đoạn vừa xóa trong lịch sử paste |
+| `←` / `→` (mũi tên trái/phải) | Chuyển tab trong các hộp thoại |
 | `Ctrl+O` | Mở chế độ xem toàn bộ transcript |
 | `Ctrl+B` | Đẩy tác vụ chạy nền |
 | `Ctrl+T` | Bật/tắt danh sách task |
